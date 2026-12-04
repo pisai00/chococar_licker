@@ -3,83 +3,62 @@
 
   const SAVE_KEY = "chococar_licker_save_v1";
 
-  const CLICK_UPGRADES = [
+  // --- Skill Tree ---
+  // Each branch is a chain: a node unlocks once the previous node in the
+  // same branch reaches `reqLevel`. Cost per level = baseCost * growth^level.
+  const SKILL_BRANCHES = [
     {
-      id: "moist_tip",
-      name: "濕潤舌尖",
-      icon: "💧",
-      desc: "每次點擊 +1 舔",
-      baseCost: 15,
-      power: 1,
+      id: "tongue",
+      label: "👅 舌技",
+      hint: "提升點擊",
+      reqLevel: 3,
+      nodes: [
+        { id: "moist_tip", name: "濕潤舌尖", icon: "💧", desc: "每級：每次點擊 +1 舔", baseCost: 15, maxLevel: 10, power: 1 },
+        { id: "cat_tongue", name: "貓咪倒刺舌", icon: "🐱", desc: "每級：每次點擊 +5 舔（有點刺刺的）", baseCost: 85, maxLevel: 10, power: 5 },
+        { id: "double_lick", name: "高速殘影雙連舔", icon: "⚡", desc: "每級：每次點擊 +20 舔", baseCost: 420, maxLevel: 10, power: 20 },
+        { id: "golden_choco", name: "黃金巧克力舌", icon: "🍫", desc: "每級：每次點擊 +100 舔（甜度爆表）", baseCost: 2200, maxLevel: 15, power: 100 },
+      ],
     },
     {
-      id: "cat_tongue",
-      name: "貓咪倒刺舌",
-      icon: "🐱",
-      desc: "每次點擊 +5 舔（有點刺刺的）",
-      baseCost: 85,
-      power: 5,
+      id: "helper",
+      label: "🤖 幫手",
+      hint: "每秒自動舔",
+      reqLevel: 3,
+      nodes: [
+        { id: "mini_tongue", name: "迷你浮空小舌頭", icon: "👅", desc: "每級：每秒自動舔 +1 下", baseCost: 25, maxLevel: 10, lps: 1 },
+        { id: "shiba_squad", name: "柴犬舔舔突擊隊", icon: "🐕", desc: "每級：每秒自動舔 +5 下", baseCost: 150, maxLevel: 10, lps: 5 },
+        { id: "rotary_licker", name: "360° 旋轉舔舔機", icon: "🌀", desc: "每級：每秒自動舔 +25 下", baseCost: 800, maxLevel: 10, lps: 25 },
+        { id: "fan_club", name: "Chococar 狂熱後援會", icon: "📣", desc: "每級：每秒自動舔 +120 下", baseCost: 4000, maxLevel: 10, lps: 120 },
+        { id: "eye_ritual", name: "紅藍異色瞳召喚陣", icon: "✨", desc: "每級：每秒自動舔 +600 下", baseCost: 20000, maxLevel: 15, lps: 600 },
+      ],
     },
     {
-      id: "double_lick",
-      name: "高速殘影雙連舔",
-      icon: "⚡",
-      desc: "每次點擊 +20 舔",
-      baseCost: 420,
-      power: 20,
-    },
-    {
-      id: "golden_choco",
-      name: "黃金巧克力舌",
-      icon: "🍫",
-      desc: "每次點擊 +100 舔（甜度爆表）",
-      baseCost: 2200,
-      power: 100,
+      id: "fever",
+      label: "🔥 狂熱",
+      hint: "連擊與暴擊",
+      reqLevel: 2,
+      nodes: [
+        { id: "heat_retain", name: "持久熱度", icon: "🌡️", desc: "每級：連擊判定時間 +0.15 秒、熱度消退 -12%", baseCost: 200, growth: 1.6, maxLevel: 5 },
+        { id: "crit_lick", name: "暴擊舔", icon: "💥", desc: "每級：點擊有 +5% 機率造成 3 倍舔舔", baseCost: 600, growth: 1.7, maxLevel: 5 },
+        { id: "fever_power", name: "狂熱覺醒", icon: "🌋", desc: "每級：FEVER 倍率 +1（x5 → 最高 x8）", baseCost: 3000, growth: 2.2, maxLevel: 3 },
+      ],
     },
   ];
 
-  const AUTO_UPGRADES = [
-    {
-      id: "mini_tongue",
-      name: "迷你浮空小舌頭",
-      icon: "👅",
-      desc: "每秒自動舔 +1 下",
-      baseCost: 25,
-      lps: 1,
-    },
-    {
-      id: "shiba_squad",
-      name: "柴犬舔舔突擊隊",
-      icon: "🐕",
-      desc: "每秒自動舔 +5 下",
-      baseCost: 150,
-      lps: 5,
-    },
-    {
-      id: "rotary_licker",
-      name: "360° 旋轉舔舔機",
-      icon: "🌀",
-      desc: "每秒自動舔 +25 下",
-      baseCost: 800,
-      lps: 25,
-    },
-    {
-      id: "fan_club",
-      name: "Chococar 狂熱後援會",
-      icon: "📣",
-      desc: "每秒自動舔 +120 下",
-      baseCost: 4000,
-      lps: 120,
-    },
-    {
-      id: "eye_ritual",
-      name: "紅藍異色瞳召喚陣",
-      icon: "✨",
-      desc: "每秒自動舔 +600 下",
-      baseCost: 20000,
-      lps: 600,
-    },
-  ];
+  const SKILLS = SKILL_BRANCHES.flatMap((branch, branchIdx) =>
+    branch.nodes.map((node, tier) => ({
+      growth: 1.18,
+      power: 0,
+      lps: 0,
+      ...node,
+      branch: branch.id,
+      branchIdx,
+      tier,
+      parent: tier > 0 ? branch.nodes[tier - 1].id : null,
+      reqLevel: branch.reqLevel,
+    }))
+  );
+  const SKILL_MAP = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
   const ACHIEVEMENTS = [
     {
@@ -166,8 +145,7 @@
       manualClicks: 0,
       maxCombo: 0,
       soundOn: true,
-      clickOwned: {},
-      autoOwned: {},
+      skills: {},
       unlockedAch: {},
     };
   }
@@ -198,8 +176,10 @@
   const elFeverAura = document.getElementById("fever-aura");
   const elOrbitLayer = document.getElementById("orbit-layer");
   const elFxLayer = document.getElementById("fx-layer");
-  const elClickList = document.getElementById("click-upgrades-list");
-  const elAutoList = document.getElementById("auto-upgrades-list");
+  const elSkillTree = document.getElementById("skill-tree");
+  const elSkillLinks = document.getElementById("skill-links");
+  const elSkillDetail = document.getElementById("skill-detail");
+  const elShopLicks = document.getElementById("shop-licks");
   const elAchList = document.getElementById("achievements-list");
   const elAchCount = document.getElementById("ach-count");
   const elAchTotal = document.getElementById("ach-total");
@@ -282,7 +262,19 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return createDefaultState();
       const parsed = JSON.parse(raw);
-      return { ...createDefaultState(), ...parsed };
+      const loaded = { ...createDefaultState(), ...parsed };
+      // Migrate pre-skill-tree saves (unlimited upgrade counts) into skill levels
+      if (!parsed.skills && (parsed.clickOwned || parsed.autoOwned)) {
+        const owned = { ...parsed.clickOwned, ...parsed.autoOwned };
+        loaded.skills = {};
+        for (const [id, count] of Object.entries(owned)) {
+          const skill = SKILL_MAP[id];
+          if (skill && count > 0) loaded.skills[id] = Math.min(count, skill.maxLevel);
+        }
+      }
+      delete loaded.clickOwned;
+      delete loaded.autoOwned;
+      return loaded;
     } catch {
       return createDefaultState();
     }
@@ -302,27 +294,44 @@
     return num.toLocaleString("zh-TW");
   }
 
-  function getUpgradeCost(item, owned) {
-    return Math.floor(item.baseCost * Math.pow(1.18, owned));
+  function skillLevel(id) {
+    return state.skills[id] || 0;
+  }
+
+  function isSkillUnlocked(skill) {
+    return !skill.parent || skillLevel(skill.parent) >= skill.reqLevel;
+  }
+
+  function getSkillCost(skill, level) {
+    return Math.floor(skill.baseCost * Math.pow(skill.growth, level));
   }
 
   function getDerivedStats() {
     let clickPower = 1;
-    for (const u of CLICK_UPGRADES) {
-      clickPower += (state.clickOwned[u.id] || 0) * u.power;
-    }
-
     let lps = 0;
-    for (const u of AUTO_UPGRADES) {
-      lps += (state.autoOwned[u.id] || 0) * u.lps;
+    for (const s of SKILLS) {
+      const lvl = skillLevel(s.id);
+      clickPower += lvl * s.power;
+      lps += lvl * s.lps;
     }
 
+    const feverMultiplier = 5 + skillLevel("fever_power");
+    const isFever = comboCount >= 45;
     let multiplier = 1;
-    if (comboCount >= 45) multiplier = 5;
+    if (isFever) multiplier = feverMultiplier;
     else if (comboCount >= 25) multiplier = 3;
     else if (comboCount >= 10) multiplier = 2;
 
-    return { clickPower, lps, multiplier };
+    const heat = skillLevel("heat_retain");
+    return {
+      clickPower,
+      lps,
+      multiplier,
+      isFever,
+      critChance: 0.05 * skillLevel("crit_lick"),
+      comboWindow: 1150 + 150 * heat,
+      heatDecayFactor: 1 - 0.12 * heat,
+    };
   }
 
   function showToast(text) {
@@ -356,7 +365,7 @@
   }
 
   // --- FX Spawners ---
-  function spawnLickFX(stageX, stageY, amount, isFever) {
+  function spawnLickFX(stageX, stageY, amount, isFever, isCrit = false) {
     // 1. Tongue swoop
     const tongueClone = tongueTemplate.content.firstElementChild.cloneNode(true);
     tongueClone.style.left = `${stageX}px`;
@@ -374,8 +383,8 @@
 
     // 3. Floating +N text
     const floatEl = document.createElement("div");
-    floatEl.className = `float-num${isFever ? " crit" : ""}`;
-    floatEl.textContent = `+${formatNum(amount)} 舔`;
+    floatEl.className = `float-num${isFever || isCrit ? " crit" : ""}`;
+    floatEl.textContent = `${isCrit ? "💥 暴擊！" : ""}+${formatNum(amount)} 舔`;
     floatEl.style.left = `${stageX + (Math.random() * 24 - 12)}px`;
     floatEl.style.top = `${stageY - 12}px`;
     elFxLayer.appendChild(floatEl);
@@ -427,7 +436,7 @@
   // --- Core Lick Action ---
   function performLick(clientX, clientY) {
     const now = performance.now();
-    if (now - lastClickTime <= 1150) {
+    if (now - lastClickTime <= getDerivedStats().comboWindow) {
       comboCount += 1;
     } else {
       comboCount = 1;
@@ -440,15 +449,16 @@
     }
 
     const derived = getDerivedStats();
-    const gained = derived.clickPower * derived.multiplier;
+    const isCrit = Math.random() < derived.critChance;
+    const gained = derived.clickPower * derived.multiplier * (isCrit ? 3 : 1);
     state.licks += gained;
     state.totalLicks += gained;
     state.manualClicks += 1;
 
-    const isFever = derived.multiplier >= 5;
+    const isFever = derived.isFever;
     if (isFever && !wasFever) {
       playAchSound();
-      showToast("🔥 舔舔狂熱啟動！點擊收益 x5！");
+      showToast(`🔥 舔舔狂熱啟動！點擊收益 x${derived.multiplier}！`);
     }
     wasFever = isFever;
 
@@ -465,7 +475,7 @@
     const normX = Math.max(0, Math.min(1, (targetX - btnRect.left) / btnRect.width));
     const normY = Math.max(0, Math.min(1, (targetY - btnRect.top) / btnRect.height));
 
-    spawnLickFX(stageX, stageY, gained, isFever);
+    spawnLickFX(stageX, stageY, gained, isFever, isCrit);
     triggerWobble(normX);
     playLickSound(comboCount);
 
@@ -484,17 +494,18 @@
   }
 
   // --- Shop & Achievements ---
-  function buyUpgrade(list, ownedMap, id) {
-    const item = list.find((u) => u.id === id);
-    if (!item) return;
-    const owned = ownedMap[id] || 0;
-    const cost = getUpgradeCost(item, owned);
+  function buySkill(id) {
+    const skill = SKILL_MAP[id];
+    if (!skill || !isSkillUnlocked(skill)) return;
+    const level = skillLevel(id);
+    if (level >= skill.maxLevel) return;
+    const cost = getSkillCost(skill, level);
     if (state.licks < cost) return;
 
     state.licks -= cost;
-    ownedMap[id] = owned + 1;
+    state.skills[id] = level + 1;
     playBuySound();
-    setSpeech(`升級了「${item.name}」！等、等一下會有點可怕吧…`);
+    setSpeech(`學會了「${skill.name}」Lv.${level + 1}！等、等一下會有點可怕吧…`);
 
     syncOrbitHelpers();
     checkAchievements();
@@ -520,10 +531,11 @@
 
   function syncOrbitHelpers() {
     const icons = [];
-    for (const u of AUTO_UPGRADES) {
-      const count = Math.min(state.autoOwned[u.id] || 0, 4);
+    for (const s of SKILLS) {
+      if (s.branch !== "helper") continue;
+      const count = Math.min(skillLevel(s.id), 4);
       for (let i = 0; i < count; i++) {
-        icons.push(u.icon);
+        icons.push(s.icon);
       }
     }
 
@@ -544,11 +556,11 @@
     elClickPower.textContent = formatNum(derived.clickPower * derived.multiplier);
     elLpsValue.textContent = formatNum(derived.lps);
 
-    const isFever = derived.multiplier >= 5;
+    const isFever = derived.isFever;
     elComboLabel.textContent = isFever
       ? `🔥 舔舔狂熱中！${comboCount} 連舔`
       : `連擊熱度：${comboCount} 連舔`;
-    elMultiplierBadge.textContent = isFever ? "x5 FEVER!" : `x${derived.multiplier}`;
+    elMultiplierBadge.textContent = isFever ? `x${derived.multiplier} FEVER!` : `x${derived.multiplier}`;
     elMultiplierBadge.classList.toggle("fever", isFever);
 
     elComboFill.style.width = `${Math.round(comboHeat)}%`;
@@ -560,46 +572,180 @@
     elBlushRight.style.opacity = blushOpacity.toFixed(2);
   }
 
-  function renderShop() {
-    renderUpgradeGroup(elClickList, CLICK_UPGRADES, state.clickOwned, false);
-    renderUpgradeGroup(elAutoList, AUTO_UPGRADES, state.autoOwned, true);
-  }
+  // --- Skill Tree Rendering ---
+  // Horizontal tree: root → branch labels → chained skill nodes (left to right).
+  // Built once; per-frame updates only touch classes/text.
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const skillNodeEls = {}; // id -> { btn, level, cost }
+  const skillEdges = []; // { from: Element, to: Element, path: SVGPathElement, targetId|null, branchId }
+  let selectedSkillId = SKILLS[0].id;
 
-  function renderUpgradeGroup(container, list, ownedMap, isAuto) {
-    if (container.childElementCount !== list.length) {
-      container.innerHTML = "";
-      for (const item of list) {
+  function buildSkillTree() {
+    const root = document.createElement("div");
+    root.className = "skill-root";
+    root.style.gridColumn = "1";
+    root.style.gridRow = `1 / span ${SKILL_BRANCHES.length}`;
+    root.innerHTML = `<span class="skill-root-icon">👅</span><span class="skill-root-name">Chococar</span>`;
+    elSkillTree.appendChild(root);
+
+    SKILL_BRANCHES.forEach((branch, branchIdx) => {
+      const label = document.createElement("div");
+      label.className = `skill-branch-label branch-${branch.id}`;
+      label.style.gridColumn = "2";
+      label.style.gridRow = String(branchIdx + 1);
+      label.innerHTML = `<span>${branch.label}</span><small>${branch.hint}</small>`;
+      elSkillTree.appendChild(label);
+      addSkillEdge(root, label, null, branch.id);
+
+      let prevEl = label;
+      for (const skill of SKILLS.filter((s) => s.branch === branch.id)) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `upgrade-item${isAuto ? " auto" : ""}`;
-        btn.dataset.id = item.id;
+        btn.className = `skill-node branch-${branch.id}`;
+        btn.dataset.id = skill.id;
+        btn.style.gridColumn = String(skill.tier + 3);
+        btn.style.gridRow = String(branchIdx + 1);
         btn.innerHTML = `
-          <div class="upgrade-left">
-            <div class="upgrade-icon">${item.icon}</div>
-            <div class="upgrade-info">
-              <div class="upgrade-name">
-                <span>${item.name}</span>
-                <span class="upgrade-owned" data-role="owned">0</span>
-              </div>
-              <div class="upgrade-desc">${item.desc}</div>
-            </div>
-          </div>
-          <div class="upgrade-cost" data-role="cost">0 舔</div>
+          <span class="skill-orb">
+            <span class="skill-icon">${skill.icon}</span>
+            <span class="skill-level" data-role="level"></span>
+          </span>
+          <span class="skill-name">${skill.name}</span>
+          <span class="skill-cost" data-role="cost"></span>
         `;
-        btn.addEventListener("click", () => buyUpgrade(list, ownedMap, item.id));
-        container.appendChild(btn);
+        btn.addEventListener("click", () => {
+          selectedSkillId = skill.id;
+          buySkill(skill.id);
+          renderShop();
+        });
+        btn.addEventListener("mouseenter", () => {
+          selectedSkillId = skill.id;
+          renderShop();
+        });
+        btn.addEventListener("focus", () => {
+          selectedSkillId = skill.id;
+          renderShop();
+        });
+        elSkillTree.appendChild(btn);
+
+        skillNodeEls[skill.id] = {
+          btn,
+          orb: btn.querySelector(".skill-orb"),
+          level: btn.querySelector('[data-role="level"]'),
+          cost: btn.querySelector('[data-role="cost"]'),
+        };
+        const fromEl = prevEl.classList.contains("skill-node") ? prevEl.querySelector(".skill-orb") : prevEl;
+        addSkillEdge(fromEl, skillNodeEls[skill.id].orb, skill.id, branch.id);
+        prevEl = btn;
       }
+    });
+  }
+
+  function addSkillEdge(from, to, targetId, branchId) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("class", `skill-link branch-${branchId}`);
+    elSkillLinks.appendChild(path);
+    skillEdges.push({ from, to, path, targetId });
+  }
+
+  // Element box in tree-local layout coordinates. Uses offset* (not
+  // getBoundingClientRect) so CSS transforms — the modal's pop-in scale,
+  // hovered node lift — don't skew the connector endpoints.
+  function boxInTree(el) {
+    let x = 0;
+    let y = 0;
+    let node = el;
+    while (node && node !== elSkillTree) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent;
+    }
+    return { left: x, right: x + el.offsetWidth, midY: y + el.offsetHeight / 2 };
+  }
+
+  // Recompute connector geometry; call when the tree is visible (open/resize).
+  function layoutSkillLinks() {
+    if (elSkillTree.offsetWidth === 0) return;
+    elSkillLinks.setAttribute("width", String(elSkillTree.scrollWidth));
+    elSkillLinks.setAttribute("height", String(elSkillTree.scrollHeight));
+    for (const edge of skillEdges) {
+      const a = boxInTree(edge.from);
+      const b = boxInTree(edge.to);
+      const x1 = a.right;
+      const y1 = a.midY;
+      const x2 = b.left;
+      const y2 = b.midY;
+      const mx = (x1 + x2) / 2;
+      edge.path.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+    }
+  }
+
+  function renderShop() {
+    if (!skillEdges.length) buildSkillTree();
+    elShopLicks.textContent = formatNum(state.licks);
+
+    for (const skill of SKILLS) {
+      const els = skillNodeEls[skill.id];
+      const level = skillLevel(skill.id);
+      const unlocked = isSkillUnlocked(skill);
+      const maxed = level >= skill.maxLevel;
+      const cost = getSkillCost(skill, level);
+      const affordable = unlocked && !maxed && state.licks >= cost;
+
+      els.btn.classList.toggle("locked", !unlocked);
+      els.btn.classList.toggle("learned", level > 0);
+      els.btn.classList.toggle("maxed", maxed);
+      els.btn.classList.toggle("affordable", affordable);
+      els.btn.classList.toggle("selected", skill.id === selectedSkillId);
+      els.btn.setAttribute("aria-disabled", String(!affordable));
+      els.btn.setAttribute(
+        "aria-label",
+        `${skill.name} Lv.${level}/${skill.maxLevel}${maxed ? "（已滿級）" : unlocked ? `，${formatNum(cost)} 舔` : "（未解鎖）"}`
+      );
+      els.level.textContent = `${level}/${skill.maxLevel}`;
+      els.cost.textContent = maxed ? "MAX" : unlocked ? `${formatNum(cost)} 舔` : "🔒";
     }
 
-    for (const btn of container.children) {
-      const id = btn.dataset.id;
-      const item = list.find((u) => u.id === id);
-      const owned = ownedMap[id] || 0;
-      const cost = getUpgradeCost(item, owned);
-      btn.querySelector('[data-role="owned"]').textContent = `x${owned}`;
-      btn.querySelector('[data-role="cost"]').textContent = `${formatNum(cost)} 舔`;
-      btn.disabled = state.licks < cost;
+    for (const edge of skillEdges) {
+      const target = edge.targetId ? SKILL_MAP[edge.targetId] : null;
+      const learned = !target || skillLevel(target.id) > 0;
+      const open = !target || isSkillUnlocked(target);
+      edge.path.classList.toggle("learned", learned);
+      edge.path.classList.toggle("open", open && !learned);
     }
+
+    renderSkillDetail();
+  }
+
+  function renderSkillDetail() {
+    const skill = SKILL_MAP[selectedSkillId];
+    const level = skillLevel(skill.id);
+    const unlocked = isSkillUnlocked(skill);
+    const maxed = level >= skill.maxLevel;
+    const cost = getSkillCost(skill, level);
+
+    let status;
+    if (!unlocked) {
+      status = `🔒 需要「${SKILL_MAP[skill.parent].name}」達到 Lv.${skill.reqLevel}`;
+    } else if (maxed) {
+      status = "🌟 已滿級";
+    } else if (state.licks >= cost) {
+      status = `點擊學習：${formatNum(cost)} 舔`;
+    } else {
+      status = `還差 ${formatNum(cost - state.licks)} 舔（需要 ${formatNum(cost)} 舔）`;
+    }
+
+    const key = `${skill.id}|${level}|${status}`;
+    if (elSkillDetail.dataset.key === key) return;
+    elSkillDetail.dataset.key = key;
+    elSkillDetail.innerHTML = `
+      <div class="skill-detail-icon">${skill.icon}</div>
+      <div class="skill-detail-info">
+        <div class="skill-detail-name">${skill.name}<span class="skill-detail-level">Lv.${level}/${skill.maxLevel}</span></div>
+        <div class="skill-detail-desc">${skill.desc}</div>
+      </div>
+      <div class="skill-detail-status${!unlocked ? " locked" : maxed ? " maxed" : state.licks >= cost ? " ready" : ""}">${status}</div>
+    `;
   }
 
   function renderAchievements() {
@@ -653,28 +799,56 @@
     if (state.soundOn) playBuySound();
   });
 
-  const elResetModal = document.getElementById("reset-modal");
-  const elResetConfirm = document.getElementById("reset-confirm");
+  // --- Modals (reset confirm & shop) ---
+  // Each modal: opener button, element to focus on open; closes via
+  // its close buttons, backdrop click, or Esc, returning focus to the opener.
+  function setupModal(modal, opener, initialFocus, closeButtons, onOpen) {
+    const open = () => {
+      modal.hidden = false;
+      if (onOpen) onOpen();
+      initialFocus.focus();
+    };
+    const close = () => {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      opener.focus();
+    };
+    opener.addEventListener("click", open);
+    closeButtons.forEach((btn) => btn.addEventListener("click", close));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+    return { open, close };
+  }
+
   const elResetCancel = document.getElementById("reset-cancel");
+  const resetModal = setupModal(
+    document.getElementById("reset-modal"),
+    elBtnReset,
+    elResetCancel,
+    [elResetCancel]
+  );
+  const closeResetModal = resetModal.close;
 
-  function openResetModal() {
-    elResetModal.hidden = false;
-    elResetCancel.focus();
+  const elShopClose = document.getElementById("shop-close");
+  const elShopModal = document.getElementById("shop-modal");
+  setupModal(elShopModal, document.getElementById("btn-shop"), elShopClose, [elShopClose], () => {
+    renderShop();
+    layoutSkillLinks();
+  });
+  window.addEventListener("resize", () => {
+    if (!elShopModal.hidden) layoutSkillLinks();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!elShopModal.hidden) layoutSkillLinks();
+    });
   }
 
-  function closeResetModal() {
-    elResetModal.hidden = true;
-    elBtnReset.focus();
-  }
-
-  elBtnReset.addEventListener("click", openResetModal);
-  elResetCancel.addEventListener("click", closeResetModal);
-  elResetModal.addEventListener("click", (e) => {
-    if (e.target === elResetModal) closeResetModal();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !elResetModal.hidden) closeResetModal();
-  });
+  const elResetConfirm = document.getElementById("reset-confirm");
 
   elResetConfirm.addEventListener("click", () => {
     closeResetModal();
@@ -705,10 +879,10 @@
       state.totalLicks += autoGain;
     }
 
-    // Combo decay
+    // Combo decay (slowed by the 持久熱度 skill)
     if (comboHeat > 0) {
       const elapsedSinceClick = now - lastClickTime;
-      const decayRate = elapsedSinceClick > 1150 ? 38 : 9;
+      const decayRate = (elapsedSinceClick > derived.comboWindow ? 38 : 9) * derived.heatDecayFactor;
       comboHeat = Math.max(0, comboHeat - decayRate * dt);
       if (comboHeat === 0 && comboCount > 0) {
         comboCount = 0;
@@ -733,7 +907,7 @@
     }
 
     renderStats();
-    renderShop();
+    if (!elShopModal.hidden) renderShop();
     requestAnimationFrame(gameLoop);
   }
 

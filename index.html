@@ -20,6 +20,9 @@
         <p class="brand-sub">點一下 Chococar，就能舔一下！</p>
       </div>
       <div class="topbar-actions">
+        <button id="btn-shop" class="pill-btn pill-btn-shop" type="button" title="開啟舔舔商店">
+          🛒 商店
+        </button>
         <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true" title="切換音效">
           🔊 音效：開
         </button>
@@ -30,23 +33,7 @@
     </header>
 
     <main class="main-grid">
-      <!-- Left: Shop -->
-      <aside class="panel-card shop-panel" aria-labelledby="shop-title">
-        <h2 class="panel-title" id="shop-title">🛒 舔舔商店</h2>
-        <div class="panel-body">
-          <div class="shop-section">
-            <h3 class="shop-heading">👅 舌技強化（提升點擊）</h3>
-            <div class="shop-list" id="click-upgrades-list"></div>
-          </div>
-
-          <div class="shop-section">
-            <h3 class="shop-heading">🤖 自動舔舔幫手（每秒產出）</h3>
-            <div class="shop-list" id="auto-upgrades-list"></div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Center: Interactive Chococar Stage -->
+      <!-- Left: Interactive Chococar Stage -->
       <section class="stage-card" aria-label="Chococar 互動區">
         <div class="stats-bar">
           <div class="stat-box">
@@ -126,6 +113,30 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-overlay" id="shop-modal" hidden>
+    <div
+      class="modal-card modal-card-wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shop-modal-title"
+    >
+      <div class="skill-header">
+        <h2 class="panel-title" id="shop-modal-title">🌳 舔舔技能樹</h2>
+        <span class="skill-wallet">👅 <span id="shop-licks">0</span> 舔</span>
+      </div>
+      <div class="skill-tree-scroll">
+        <div class="skill-tree" id="skill-tree">
+          <svg class="skill-links" id="skill-links" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="skill-detail" id="skill-detail" aria-live="polite"></div>
+      <div class="modal-actions modal-actions-footer">
+        <button id="shop-close" class="pill-btn" type="button">關閉</button>
+      </div>
+    </div>
   </div>
 
   <!-- Reset Confirm Modal -->
