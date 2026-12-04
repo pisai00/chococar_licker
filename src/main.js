@@ -1,19 +1,21 @@
 // Entry point: wires events, modals, and the game loop.
 import { saveState } from "./core/state.js";
 import {
-  buySkill,
   checkAchievements,
+  openSkill,
   performLick,
   renderAll,
   resetProgress,
   tick,
   toggleSound,
+  upgradeSkill,
 } from "./core/actions.js";
 import { dom } from "./ui/dom.js";
 import { syncOrbitHelpers, updateOrbit } from "./ui/effects.js";
 import { renderStats, renderSoundBtn } from "./ui/hud.js";
 import { renderAchievements } from "./ui/achievements.js";
 import { initSkillTree, layoutSkillLinks, renderSkillTree } from "./ui/skillTree.js";
+import { initSkillPanel, renderSkillPanel } from "./ui/skillPanel.js";
 import { setupModal } from "./ui/modal.js";
 
 // --- Character input ---
@@ -44,7 +46,7 @@ dom.resetConfirm.addEventListener("click", () => {
   resetProgress();
 });
 
-initSkillTree({ onBuy: buySkill });
+initSkillTree({ onOpen: openSkill });
 
 const shopModal = setupModal({
   modal: dom.shopModal,
@@ -56,6 +58,8 @@ const shopModal = setupModal({
     layoutSkillLinks();
   },
 });
+
+initSkillPanel({ onUpgrade: upgradeSkill, onOpenTree: () => shopModal.open() });
 
 window.addEventListener("resize", () => {
   if (shopModal.isOpen()) layoutSkillLinks();
@@ -76,6 +80,7 @@ function gameLoop(now) {
   updateOrbit(dt);
 
   renderStats();
+  renderSkillPanel();
   if (shopModal.isOpen()) renderSkillTree();
   requestAnimationFrame(gameLoop);
 }

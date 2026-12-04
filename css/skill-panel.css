@@ -1,0 +1,159 @@
+/* Skill level panel (left column): level up skills opened in the skill tree */
+.lv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lv-heading {
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: var(--cocoa-soft);
+  margin-top: 6px;
+}
+
+.lv-heading:first-child {
+  margin-top: 0;
+}
+
+.lv-item {
+  --lv-c: #ff5e82;
+  --lv-bg: #ffe8ef;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #fffcf7;
+  border: 2.5px solid var(--cocoa);
+  border-left: 7px solid var(--lv-c);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--cocoa);
+}
+
+.lv-item.branch-helper { --lv-c: #38b6e8; --lv-bg: #e1f5fe; }
+.lv-item.branch-fever  { --lv-c: #f97316; --lv-bg: #ffedd5; }
+
+.lv-item.maxed {
+  background: linear-gradient(135deg, #fffbe6 0%, #fff2c6 100%);
+}
+
+.lv-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  background: var(--lv-bg);
+  border: 2px solid var(--cocoa);
+  border-radius: 12px;
+}
+
+.lv-info {
+  min-width: 0;
+}
+
+.lv-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.lv-level {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: var(--lv-c);
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-effect {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cocoa-soft);
+  margin-top: 3px;
+}
+
+.lv-next {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--lv-c);
+  margin-top: 2px;
+}
+
+.lv-btn {
+  min-width: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #ffffff;
+  background: var(--tongue-pink);
+  border: 2.5px solid var(--cocoa);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--cocoa);
+  padding: 5px 8px;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+
+.lv-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #ff7895;
+}
+
+.lv-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--cocoa);
+}
+
+.lv-btn:disabled {
+  cursor: not-allowed;
+  color: var(--cocoa-soft);
+  background: #ece3d7;
+  box-shadow: none;
+}
+
+.lv-item.maxed .lv-btn:disabled {
+  color: var(--cocoa);
+  background: var(--gold);
+}
+
+.lv-btn-label {
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.lv-btn-cost {
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--cocoa-soft);
+  background: #fff9ef;
+  border: 2.5px dashed #e6d1b8;
+  border-radius: 16px;
+}
+
+.lv-empty .pill-btn {
+  margin-top: 8px;
+}

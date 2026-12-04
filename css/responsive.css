@@ -1,15 +1,25 @@
 /* Responsive */
+@media (max-width: 1200px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "stage  stage"
+      "skills ach";
+  }
+
+  .panel-card {
+    position: static;
+    max-height: none;
+  }
+}
+
 @media (max-width: 900px) {
   .main-grid {
     grid-template-columns: 1fr;
     grid-template-areas:
       "stage"
+      "skills"
       "ach";
-  }
-
-  .ach-panel {
-    position: static;
-    max-height: none;
   }
 
   .character-stage {

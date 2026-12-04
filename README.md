@@ -27,7 +27,8 @@ css/
   layout.css          頂欄、按鈕、主版面格線、卡片
   modal.css           彈出視窗
   stage.css           數值列、連擊條、對話框、角色舞台與特效
-  skill-tree.css      技能樹
+  skill-tree.css      技能樹（開放技能）
+  skill-panel.css     左側技能等級欄（升級技能）
   achievements.css    成就列表
   toast.css           通知
   responsive.css      RWD 斷點
@@ -37,7 +38,7 @@ src/
   utils.js            數字格式化等小工具
   data/               純資料：技能樹、成就、台詞
   core/               遊戲邏輯：存檔狀態、數值計算、點擊/購買/重置動作
-  ui/                 畫面渲染：DOM 參照、數值列、技能樹、成就、特效、彈窗
+  ui/                 畫面渲染：DOM 參照、數值列、技能樹、技能等級欄、成就、特效、彈窗
 ```
 
 想調整平衡（價格、等級上限、效果）只需改 `src/data/skills.js`。

@@ -6,8 +6,14 @@ export function skillLevel(id) {
   return game.state.skills[id] || 0;
 }
 
+/** Prerequisite met: the previous skill in the branch reached `reqLevel`. */
 export function isSkillUnlocked(skill) {
   return !skill.parent || skillLevel(skill.parent) >= skill.reqLevel;
+}
+
+/** Opened in the skill tree (opening grants Lv.1; further levels are bought in the side panel). */
+export function isSkillOpen(skill) {
+  return skillLevel(skill.id) > 0;
 }
 
 export function getSkillCost(skill, level) {

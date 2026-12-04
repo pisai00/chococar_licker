@@ -241,13 +241,14 @@
   background: #fff0f4;
 }
 
-.skill-node.maxed .skill-orb {
-  background: linear-gradient(135deg, var(--gold) 0%, #ffe875 100%);
-}
-
-.skill-node.maxed .skill-cost {
+/* Opened: the only "learned" state in the tree (levels live in the side panel) */
+.skill-node.learned .skill-cost {
   color: var(--cocoa);
   background: var(--gold);
+}
+
+.skill-level[hidden] {
+  display: none;
 }
 
 .skill-node:hover .skill-orb,

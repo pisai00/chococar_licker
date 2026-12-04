@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/modal.css" />
   <link rel="stylesheet" href="css/stage.css" />
   <link rel="stylesheet" href="css/skill-tree.css" />
+  <link rel="stylesheet" href="css/skill-panel.css" />
   <link rel="stylesheet" href="css/achievements.css" />
   <link rel="stylesheet" href="css/toast.css" />
   <link rel="stylesheet" href="css/responsive.css" />
@@ -28,8 +29,8 @@
         <p class="brand-sub">點一下 Chococar，就能舔一下！</p>
       </div>
       <div class="topbar-actions">
-        <button id="btn-shop" class="pill-btn pill-btn-shop" type="button" title="開啟舔舔商店">
-          🛒 商店
+        <button id="btn-shop" class="pill-btn pill-btn-shop" type="button" title="開啟技能樹，開放新技能">
+          🌳 技能樹
         </button>
         <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true" title="切換音效">
           🔊 音效：開
@@ -41,7 +42,15 @@
     </header>
 
     <main class="main-grid">
-      <!-- Left: Interactive Chococar Stage -->
+      <!-- Left: Skill levels (skills opened in the skill tree) -->
+      <aside class="panel-card skill-panel" aria-labelledby="skill-panel-title">
+        <h2 class="panel-title" id="skill-panel-title">⭐ 技能等級</h2>
+        <div class="panel-body">
+          <div class="lv-list" id="skill-panel-list"></div>
+        </div>
+      </aside>
+
+      <!-- Center: Interactive Chococar Stage -->
       <section class="stage-card" aria-label="Chococar 互動區">
         <div class="stats-bar">
           <div class="stat-box">
@@ -132,7 +141,7 @@
       aria-labelledby="shop-modal-title"
     >
       <div class="skill-header">
-        <h2 class="panel-title" id="shop-modal-title">🌳 舔舔技能樹</h2>
+        <h2 class="panel-title" id="shop-modal-title">🌳 舔舔技能樹・開放技能</h2>
         <span class="skill-wallet">👅 <span id="shop-licks">0</span> 舔</span>
       </div>
       <div class="skill-tree-scroll">
