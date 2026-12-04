@@ -7,7 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/modal.css" />
+  <link rel="stylesheet" href="css/stage.css" />
+  <link rel="stylesheet" href="css/skill-tree.css" />
+  <link rel="stylesheet" href="css/achievements.css" />
+  <link rel="stylesheet" href="css/toast.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script type="module" src="src/main.js"></script>
 </head>
 <body>
   <div class="bg-pattern" aria-hidden="true"></div>
@@ -20,6 +28,9 @@
         <p class="brand-sub">點一下 Chococar，就能舔一下！</p>
       </div>
       <div class="topbar-actions">
+        <button id="btn-shop" class="pill-btn pill-btn-shop" type="button" title="開啟舔舔商店">
+          🛒 商店
+        </button>
         <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true" title="切換音效">
           🔊 音效：開
         </button>
@@ -30,7 +41,7 @@
     </header>
 
     <main class="main-grid">
-      <!-- Left/Center: Interactive Chococar Stage -->
+      <!-- Left: Interactive Chococar Stage -->
       <section class="stage-card" aria-label="Chococar 互動區">
         <div class="stats-bar">
           <div class="stat-box">
@@ -100,34 +111,60 @@
         </p>
       </section>
 
-      <!-- Right: Shop & Achievements -->
-      <aside class="sidebar-card" aria-label="舔舔商店與成就">
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="shop" role="tab" aria-selected="true">
-            🛒 舔舔商店
-          </button>
-          <button class="tab-btn" data-tab="achievements" role="tab" aria-selected="false">
-            🏆 成就 (<span id="ach-count">0</span>/<span id="ach-total">0</span>)
-          </button>
-        </div>
-
-        <div class="tab-panel active" id="panel-shop" role="tabpanel">
-          <div class="shop-section">
-            <h2 class="shop-heading">👅 舌技強化（提升點擊）</h2>
-            <div class="shop-list" id="click-upgrades-list"></div>
-          </div>
-
-          <div class="shop-section">
-            <h2 class="shop-heading">🤖 自動舔舔幫手（每秒產出）</h2>
-            <div class="shop-list" id="auto-upgrades-list"></div>
-          </div>
-        </div>
-
-        <div class="tab-panel" id="panel-achievements" role="tabpanel">
+      <!-- Right: Achievements -->
+      <aside class="panel-card ach-panel" aria-labelledby="ach-title">
+        <h2 class="panel-title" id="ach-title">
+          🏆 成就 (<span id="ach-count">0</span>/<span id="ach-total">0</span>)
+        </h2>
+        <div class="panel-body">
           <div class="ach-grid" id="achievements-list"></div>
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-overlay" id="shop-modal" hidden>
+    <div
+      class="modal-card modal-card-wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shop-modal-title"
+    >
+      <div class="skill-header">
+        <h2 class="panel-title" id="shop-modal-title">🌳 舔舔技能樹</h2>
+        <span class="skill-wallet">👅 <span id="shop-licks">0</span> 舔</span>
+      </div>
+      <div class="skill-tree-scroll">
+        <div class="skill-tree" id="skill-tree">
+          <svg class="skill-links" id="skill-links" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="skill-detail" id="skill-detail" aria-live="polite"></div>
+      <div class="modal-actions modal-actions-footer">
+        <button id="shop-close" class="pill-btn" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal -->
+  <div class="modal-overlay" id="reset-modal" hidden>
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reset-modal-title"
+      aria-describedby="reset-modal-desc"
+    >
+      <h2 class="modal-title" id="reset-modal-title">🗑️ 重置進度</h2>
+      <p class="modal-desc" id="reset-modal-desc">
+        確定要重置所有舔舔次數、商店道具與成就嗎？<br />此動作無法復原！
+      </p>
+      <div class="modal-actions">
+        <button id="reset-confirm" class="pill-btn pill-btn-danger pill-btn-danger-solid" type="button">確認</button>
+        <button id="reset-cancel" class="pill-btn" type="button">取消</button>
+      </div>
+    </div>
   </div>
 
   <!-- Custom SVG Tongue Template (cloned on lick) -->
@@ -165,6 +202,5 @@
     </div>
   </template>
 
-  <script src="app.js"></script>
 </body>
 </html>

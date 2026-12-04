@@ -1,0 +1,37 @@
+/* Responsive */
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "stage"
+      "ach";
+  }
+
+  .ach-panel {
+    position: static;
+    max-height: none;
+  }
+
+  .character-stage {
+    min-height: 320px;
+  }
+
+  .chococar-rig {
+    width: 265px;
+    height: 265px;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-bar {
+    flex-wrap: wrap;
+  }
+
+  .stat-divider {
+    display: none;
+  }
+
+  .stat-value {
+    font-size: 1.75rem;
+  }
+}
