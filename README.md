@@ -12,3 +12,6 @@
 本專案為純靜態網頁（HTML / CSS / JavaScript），無須建置步驟：
 1. 直接雙擊開啟 `index.html` 即可遊玩。
 2. 推上 GitHub 後，可在 Repository 的 **Settings → Pages** 將 Branch 設為 `main`（`/ (root)`），即可直接透過 GitHub Pages 線上遊玩！
+
+## 📄 授權條款 (License)
+本專案採用 [MIT License](LICENSE) 授權。
