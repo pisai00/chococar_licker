@@ -32,6 +32,9 @@ export const dom = {
   skillLinks: byId("skill-links"),
   skillDetail: byId("skill-detail"),
 
+  // Skill level panel (left column)
+  skillPanelList: byId("skill-panel-list"),
+
   // Achievements
   achList: byId("achievements-list"),
   achCount: byId("ach-count"),

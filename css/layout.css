@@ -89,17 +89,18 @@
 }
 
 /* Main Grid */
-/* 3 : 1.5  →  stage | achievements (shop opens as a modal) */
+/* 1.5 : 3 : 1.5  →  skill levels | stage | achievements (skill tree opens as a modal) */
 .main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1.5fr);
-  grid-template-areas: "stage ach";
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 3fr) minmax(0, 1.5fr);
+  grid-template-areas: "skills stage ach";
   gap: 22px;
   align-items: start;
 }
 
-.stage-card { grid-area: stage; }
-.ach-panel  { grid-area: ach; }
+.skill-panel { grid-area: skills; }
+.stage-card  { grid-area: stage; }
+.ach-panel   { grid-area: ach; }
 
 .stage-card,
 .panel-card,
@@ -111,7 +112,7 @@
   padding: 20px;
 }
 
-/* Side panel card (achievements column); .panel-title is also used in the skill tree modal */
+/* Side panel cards (skill levels / achievements); .panel-title is also used in the skill tree modal */
 .panel-card {
   position: sticky;
   top: 18px;

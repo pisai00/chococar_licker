@@ -13,9 +13,11 @@ import { spawnLickFX, syncOrbitHelpers, triggerWobble } from "../ui/effects.js";
 import { renderStats, renderSoundBtn } from "../ui/hud.js";
 import { renderAchievements } from "../ui/achievements.js";
 import { renderSkillTree } from "../ui/skillTree.js";
+import { renderSkillPanel } from "../ui/skillPanel.js";
 
 export function renderAll() {
   renderStats();
+  renderSkillPanel();
   renderSkillTree();
 }
 
@@ -80,24 +82,41 @@ export function performLick(clientX, clientY) {
   renderAll();
 }
 
-export function buySkill(id) {
-  const state = game.state;
+/** Skill tree: open a skill (Lv.0 → Lv.1). */
+export function openSkill(id) {
   const skill = SKILL_MAP[id];
-  if (!skill || !isSkillUnlocked(skill)) return;
-  const level = skillLevel(id);
-  if (level >= skill.maxLevel) return;
+  if (!skill || skillLevel(id) !== 0) return;
+  if (purchaseLevel(skill)) {
+    setSpeech(`開放了「${skill.name}」！等、等一下會有點可怕吧…`);
+  }
+}
+
+/** Side panel: level up an opened skill. */
+export function upgradeSkill(id) {
+  const skill = SKILL_MAP[id];
+  if (!skill || skillLevel(id) === 0) return;
+  if (purchaseLevel(skill)) {
+    setSpeech(`「${skill.name}」升到 Lv.${skillLevel(id)}！舌頭越來越厲害了…`);
+  }
+}
+
+function purchaseLevel(skill) {
+  const state = game.state;
+  if (!isSkillUnlocked(skill)) return false;
+  const level = skillLevel(skill.id);
+  if (level >= skill.maxLevel) return false;
   const cost = getSkillCost(skill, level);
-  if (state.licks < cost) return;
+  if (state.licks < cost) return false;
 
   state.licks -= cost;
-  state.skills[id] = level + 1;
+  state.skills[skill.id] = level + 1;
   playBuySound();
-  setSpeech(`學會了「${skill.name}」Lv.${level + 1}！等、等一下會有點可怕吧…`);
 
   syncOrbitHelpers();
   checkAchievements();
   saveState();
   renderAll();
+  return true;
 }
 
 export function checkAchievements() {
