@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chococar Licker｜點一下舔一下</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">👅 CHOCOCAR LICKER</span>
+        <p class="brand-sub">點一下 Chococar，就能舔一下！</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound" class="pill-btn" type="button" aria-pressed="true" title="切換音效">
+          🔊 音效：開
+        </button>
+        <button id="btn-reset" class="pill-btn pill-btn-danger" type="button" title="重置進度">
+          🗑️ 重置
+        </button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left/Center: Interactive Chococar Stage -->
+      <section class="stage-card" aria-label="Chococar 互動區">
+        <div class="stats-bar">
+          <div class="stat-box">
+            <span class="stat-label">累積舔舔次數</span>
+            <span class="stat-value" id="lick-count">0</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-box stat-box-small">
+            <span class="stat-label">每次點擊</span>
+            <span class="stat-value-sm">+<span id="click-power">1</span></span>
+          </div>
+          <div class="stat-box stat-box-small">
+            <span class="stat-label">每秒自動舔</span>
+            <span class="stat-value-sm"><span id="lps-value">0</span> /秒</span>
+          </div>
+        </div>
+
+        <!-- Fever / Combo Bar -->
+        <div class="combo-wrap">
+          <div class="combo-header">
+            <span id="combo-label" class="combo-label">連擊熱度：0 連舔</span>
+            <span id="multiplier-badge" class="multiplier-badge">x1</span>
+          </div>
+          <div class="combo-track">
+            <div class="combo-fill" id="combo-fill"></div>
+          </div>
+        </div>
+
+        <!-- Speech Bubble -->
+        <div class="speech-wrap">
+          <div class="speech-bubble" id="speech-bubble">
+            你好！我是 Chococar，請溫柔一點…？
+          </div>
+        </div>
+
+        <!-- Character Click Target -->
+        <div class="character-stage" id="character-stage">
+          <div class="fever-aura" id="fever-aura" aria-hidden="true"></div>
+          <div class="orbit-layer" id="orbit-layer" aria-hidden="true"></div>
+
+          <button
+            type="button"
+            id="chococar-btn"
+            class="chococar-btn"
+            aria-label="點一下舔 Chococar"
+          >
+            <div class="chococar-rig" id="chococar-rig">
+              <img
+                src="assets/chococar.png"
+                alt="Chococar 角色插畫"
+                class="chococar-img"
+                draggable="false"
+              />
+              <!-- Dynamic Blush & Wet Shine Overlays -->
+              <div class="blush blush-left" id="blush-left"></div>
+              <div class="blush blush-right" id="blush-right"></div>
+              <div class="wet-sparkles" id="wet-sparkles" aria-hidden="true"></div>
+            </div>
+          </button>
+
+          <!-- FX Layer for floating +N, tongues, droplets -->
+          <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+        </div>
+
+        <p class="stage-hint">
+          💡 提示：點擊 <strong>頭髮 / 眼睛 / 臉頰 / 西裝</strong> 會有不同反應，狂點還能觸發 <strong>舔舔狂熱 (FEVER)</strong>！
+        </p>
+      </section>
+
+      <!-- Right: Shop & Achievements -->
+      <aside class="sidebar-card" aria-label="舔舔商店與成就">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="shop" role="tab" aria-selected="true">
+            🛒 舔舔商店
+          </button>
+          <button class="tab-btn" data-tab="achievements" role="tab" aria-selected="false">
+            🏆 成就 (<span id="ach-count">0</span>/<span id="ach-total">0</span>)
+          </button>
+        </div>
+
+        <div class="tab-panel active" id="panel-shop" role="tabpanel">
+          <div class="shop-section">
+            <h2 class="shop-heading">👅 舌技強化（提升點擊）</h2>
+            <div class="shop-list" id="click-upgrades-list"></div>
+          </div>
+
+          <div class="shop-section">
+            <h2 class="shop-heading">🤖 自動舔舔幫手（每秒產出）</h2>
+            <div class="shop-list" id="auto-upgrades-list"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-achievements" role="tabpanel">
+          <div class="ach-grid" id="achievements-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Custom SVG Tongue Template (cloned on lick) -->
+  <template id="tongue-template">
+    <div class="lick-tongue">
+      <svg viewBox="0 0 120 150" width="92" height="115" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tongueGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff8fa8" />
+            <stop offset="60%" stop-color="#ff5e82" />
+            <stop offset="100%" stop-color="#e13b63" />
+          </linearGradient>
+        </defs>
+        <!-- Tongue body -->
+        <path
+          d="M22,140 C18,85 22,30 60,18 C98,30 102,85 98,140 Z"
+          fill="url(#tongueGrad)"
+          stroke="#5a3e2b"
+          stroke-width="7"
+          stroke-linejoin="round"
+        />
+        <!-- Center groove -->
+        <path
+          d="M60,36 C60,68 60,96 60,124"
+          stroke="#c92d54"
+          stroke-width="6"
+          stroke-linecap="round"
+          fill="none"
+          opacity="0.7"
+        />
+        <!-- Wet highlight -->
+        <ellipse cx="44" cy="52" rx="7" ry="16" transform="rotate(-14 44 52)" fill="#ffffff" opacity="0.55" />
+        <circle cx="40" cy="76" r="4" fill="#ffffff" opacity="0.55" />
+      </svg>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
