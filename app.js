@@ -653,8 +653,31 @@
     if (state.soundOn) playBuySound();
   });
 
-  elBtnReset.addEventListener("click", () => {
-    if (!window.confirm("確定要重置所有舔舔次數、商店道具與成就嗎？")) return;
+  const elResetModal = document.getElementById("reset-modal");
+  const elResetConfirm = document.getElementById("reset-confirm");
+  const elResetCancel = document.getElementById("reset-cancel");
+
+  function openResetModal() {
+    elResetModal.hidden = false;
+    elResetCancel.focus();
+  }
+
+  function closeResetModal() {
+    elResetModal.hidden = true;
+    elBtnReset.focus();
+  }
+
+  elBtnReset.addEventListener("click", openResetModal);
+  elResetCancel.addEventListener("click", closeResetModal);
+  elResetModal.addEventListener("click", (e) => {
+    if (e.target === elResetModal) closeResetModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !elResetModal.hidden) closeResetModal();
+  });
+
+  elResetConfirm.addEventListener("click", () => {
+    closeResetModal();
     state = createDefaultState();
     comboCount = 0;
     comboHeat = 0;
@@ -667,19 +690,6 @@
     setSpeech("記憶清零了！我還是全新乾淨的 Chococar！");
   });
 
-  // Tabs
-  document.querySelectorAll(".tab-btn").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const target = tab.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        const active = b === tab;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
-      });
-      document.getElementById("panel-shop").classList.toggle("active", target === "shop");
-      document.getElementById("panel-achievements").classList.toggle("active", target === "achievements");
-    });
-  });
 
   // --- Loops ---
   let lastTick = performance.now();
