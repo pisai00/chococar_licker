@@ -1,0 +1,357 @@
+/* Skill Tree (shop modal) */
+.skill-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.skill-header .panel-title {
+  margin-bottom: 0;
+  padding-inline: 20px;
+}
+
+.skill-wallet {
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--tongue-pink);
+  background: #fff0f4;
+  border: 2.5px solid var(--cocoa);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.skill-tree-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background:
+    radial-gradient(var(--bg-dot) 14%, transparent 15%) 0 0 / 26px 26px,
+    #fff9ef;
+  border: 2.5px solid var(--cocoa);
+  border-radius: 18px;
+}
+
+.skill-tree {
+  --tongue-c: #ff5e82;
+  --helper-c: #38b6e8;
+  --fever-c: #f97316;
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px 104px repeat(5, 118px);
+  grid-auto-rows: minmax(124px, auto);
+  column-gap: 40px;
+  row-gap: 6px;
+  align-items: center;
+  justify-items: center;
+  width: max-content;
+  padding: 18px 24px;
+}
+
+.skill-links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.skill-link {
+  fill: none;
+  stroke: #d8c4aa;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+  transition: stroke 0.2s ease;
+}
+
+.skill-link.open {
+  stroke: var(--cocoa-soft);
+  stroke-dasharray: 8 7;
+}
+
+.skill-link.learned {
+  stroke-dasharray: none;
+  stroke-width: 5;
+}
+
+.skill-link.learned.branch-tongue { stroke: var(--tongue-c); }
+.skill-link.learned.branch-helper { stroke: var(--helper-c); }
+.skill-link.learned.branch-fever  { stroke: var(--fever-c); }
+
+.skill-root {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+
+.skill-root-icon {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  font-size: 2.4rem;
+  background: linear-gradient(135deg, var(--gold) 0%, #ffe875 100%);
+  border: var(--border-w) solid var(--cocoa);
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+}
+
+.skill-branch-label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 900;
+  font-size: 0.95rem;
+  background: #ffffff;
+  border: 2.5px solid var(--cocoa);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--cocoa);
+  padding: 6px 12px;
+  white-space: nowrap;
+  /* Line up the label's middle with the orb row (orb center ≈ 14 + 2 + 33px) */
+  align-self: start;
+  margin-top: 24px;
+}
+
+.skill-branch-label small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--cocoa-soft);
+}
+
+.skill-branch-label.branch-tongue { background: #ffe8ef; }
+.skill-branch-label.branch-helper { background: #e1f5fe; }
+.skill-branch-label.branch-fever  { background: #ffedd5; }
+
+.skill-node {
+  --node-c: var(--tongue-c);
+  --node-bg: #ffe8ef;
+  position: relative;
+  z-index: 1;
+  width: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+  color: var(--cocoa);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  /* Top-align so orbs in a row stay level even when a name wraps */
+  align-self: start;
+  margin-top: 14px;
+}
+
+.skill-node.branch-helper { --node-c: var(--helper-c); --node-bg: #e1f5fe; }
+.skill-node.branch-fever  { --node-c: var(--fever-c);  --node-bg: #ffedd5; }
+
+.skill-orb {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  background: #f5eee4;
+  border: var(--border-w) solid var(--cocoa);
+  border-radius: 50%;
+  box-shadow: 0 4px 0 var(--cocoa);
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.skill-icon {
+  font-size: 1.85rem;
+  line-height: 1;
+}
+
+.skill-level {
+  position: absolute;
+  bottom: -9px;
+  right: -14px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: var(--cocoa);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skill-name {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.skill-cost {
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--cocoa-soft);
+  background: #ece3d7;
+  border: 2px solid var(--cocoa);
+  border-radius: 9px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+/* Node states */
+.skill-node.locked .skill-orb {
+  background: #e9e1d6;
+  box-shadow: none;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.skill-node.locked .skill-name {
+  opacity: 0.55;
+}
+
+.skill-node.learned .skill-orb {
+  background: var(--node-bg);
+  border-color: var(--cocoa);
+}
+
+.skill-node.learned .skill-level {
+  background: var(--node-c);
+}
+
+.skill-node.affordable .skill-orb {
+  background: #ffffff;
+  box-shadow: 0 4px 0 var(--cocoa), 0 0 0 5px var(--node-c);
+  animation: skillReady 1.4s ease-in-out infinite;
+}
+
+.skill-node.affordable .skill-cost {
+  color: var(--tongue-pink);
+  background: #fff0f4;
+}
+
+.skill-node.maxed .skill-orb {
+  background: linear-gradient(135deg, var(--gold) 0%, #ffe875 100%);
+}
+
+.skill-node.maxed .skill-cost {
+  color: var(--cocoa);
+  background: var(--gold);
+}
+
+.skill-node:hover .skill-orb,
+.skill-node.selected .skill-orb {
+  transform: translateY(-3px) scale(1.05);
+}
+
+.skill-node.affordable:active .skill-orb {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 1px 0 var(--cocoa), 0 0 0 5px var(--node-c);
+}
+
+.skill-node[aria-disabled="true"] {
+  cursor: default;
+}
+
+.skill-node:focus-visible {
+  outline: 3px dashed var(--cocoa);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+@keyframes skillReady {
+  0%, 100% { box-shadow: 0 4px 0 var(--cocoa), 0 0 0 4px var(--node-c); }
+  50% { box-shadow: 0 4px 0 var(--cocoa), 0 0 0 8px var(--node-c); }
+}
+
+/* Selected skill detail bar */
+.skill-detail {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border: 2.5px solid var(--cocoa);
+  border-radius: 18px;
+  box-shadow: 0 3px 0 #e6d1b8;
+  min-height: 72px;
+}
+
+.skill-detail-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  background: #fff9ef;
+  border: 2px solid var(--cocoa);
+  border-radius: 12px;
+}
+
+.skill-detail-info {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.skill-detail-name {
+  font-weight: 900;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skill-detail-level {
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: var(--cocoa);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.skill-detail-desc {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cocoa-soft);
+  margin-top: 2px;
+}
+
+.skill-detail-status {
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--cocoa-soft);
+  background: #f5eee4;
+  border: 2px solid var(--cocoa);
+  border-radius: 12px;
+  padding: 6px 12px;
+}
+
+.skill-detail-status.ready {
+  color: #ffffff;
+  background: var(--tongue-pink);
+}
+
+.skill-detail-status.maxed {
+  color: var(--cocoa);
+  background: var(--gold);
+}
+
+.skill-detail-status.locked {
+  background: #e9e1d6;
+}

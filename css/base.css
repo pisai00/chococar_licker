@@ -1,0 +1,51 @@
+:root {
+  --bg-cream: #fff7ea;
+  --bg-dot: #f5e2c4;
+  --cocoa: #5a3e2b;
+  --cocoa-soft: #856149;
+  --card-bg: #ffffff;
+  --gold: #f6d743;
+  --gold-deep: #eab308;
+  --eye-red: #df4a3f;
+  --eye-blue: #38b6e8;
+  --tongue-pink: #ff5e82;
+  --tongue-light: #ff9bb3;
+  --suit-dark: #3e4a59;
+  --border-w: 3px;
+  --shadow-cartoon: 0 6px 0 var(--cocoa);
+  --shadow-sm: 0 3px 0 var(--cocoa);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Fredoka", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-cream);
+  color: var(--cocoa);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bg-pattern {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(var(--bg-dot) 22%, transparent 23%),
+    radial-gradient(#fde8ef 18%, transparent 19%);
+  background-size: 44px 44px;
+  background-position: 0 0, 22px 22px;
+  opacity: 0.75;
+}
+
+.app-shell {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 18px 20px 32px;
+}

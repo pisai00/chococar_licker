@@ -1,0 +1,46 @@
+/* Achievements */
+.ach-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ach-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 2.5px solid var(--cocoa);
+  border-radius: 16px;
+  background: #f5eee4;
+  opacity: 0.65;
+}
+
+.ach-card.unlocked {
+  background: linear-gradient(135deg, #fffbe6 0%, #fff2c6 100%);
+  opacity: 1;
+  box-shadow: 0 3px 0 var(--cocoa);
+}
+
+.ach-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  background: #ffffff;
+  border: 2px solid var(--cocoa);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.ach-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ach-desc {
+  font-size: 0.8rem;
+  color: var(--cocoa-soft);
+  margin-top: 2px;
+}
